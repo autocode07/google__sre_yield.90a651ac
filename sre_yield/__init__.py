@@ -349,9 +349,6 @@ class RepetitiveSequence(WrappedSequence):
         if count == 0:
             return ""
 
-        for modulus in fastdivmod.divmod_iter(num, self.content_length):
-            result.append(content[modulus])
-
         leftover = count - len(result)
         if leftover:
             assert leftover > 0

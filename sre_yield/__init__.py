@@ -281,6 +281,44 @@ OFFSET_BREAK_THRESHOLD = sys.maxsize
 class RepetitiveSequence(WrappedSequence):
     """This chooses an entry from a list, many times, and concatenates."""
 
+    def get_item(self, i, d=None):
+        """Finds out how many repeats this index implies, then picks strings."""
+        if i < self.offset_break:
+            by_bisect = bisect.bisect_left(
+                self.offsets, (i, -1), hi=self.index_of_offset
+            )
+        else:
+            by_bisect = bisect.bisect_left(
+                self.offsets, (i, -1), lo=self.index_of_offset
+            )
+
+        if by_bisect == len(self.offsets) or self.offsets[by_bisect][0] > i:
+            by_bisect -= 1
+
+        num = i - self.offsets[by_bisect][0]
+        count = self.offsets[by_bisect][1]
+
+        if count > 100 and self.content_length < 1000:
+            content = list(self.content)
+        else:
+            content = self.content
+
+        result = []
+
+        if count == 0:
+            return ""
+
+        for modulus in fastdivmod.divmod_iter(num, self.content_length):
+            result.append(content[modulus])
+
+        leftover = count - len(result)
+        if leftover:
+            assert leftover > 0
+            result.extend([content[0]] * leftover)
+
+        # smallest place value ends up on the right
+        return "".join(result[::-1])
+
     def __init__(self, content, lowest=1, highest=1):
         self.content = content
         self.content_length = content.__len__()
@@ -321,44 +359,6 @@ class RepetitiveSequence(WrappedSequence):
 
         self.index_of_offset = len(self.offsets)
         self.offset_break = self.offsets[-1][0] + 1
-
-    def get_item(self, i, d=None):
-        """Finds out how many repeats this index implies, then picks strings."""
-        if i < self.offset_break:
-            by_bisect = bisect.bisect_left(
-                self.offsets, (i, -1), hi=self.index_of_offset
-            )
-        else:
-            by_bisect = bisect.bisect_left(
-                self.offsets, (i, -1), lo=self.index_of_offset
-            )
-
-        if by_bisect == len(self.offsets) or self.offsets[by_bisect][0] > i:
-            by_bisect -= 1
-
-        num = i - self.offsets[by_bisect][0]
-        count = self.offsets[by_bisect][1]
-
-        if count > 100 and self.content_length < 1000:
-            content = list(self.content)
-        else:
-            content = self.content
-
-        result = []
-
-        if count == 0:
-            return ""
-
-        for modulus in fastdivmod.divmod_iter(num, self.content_length):
-            result.append(content[modulus])
-
-        leftover = count - len(result)
-        if leftover:
-            assert leftover > 0
-            result.extend([content[0]] * leftover)
-
-        # smallest place value ends up on the right
-        return "".join(result[::-1])
 
     def __repr__(self):
         return "{repeat base=%d low=%d high=%d}" % (

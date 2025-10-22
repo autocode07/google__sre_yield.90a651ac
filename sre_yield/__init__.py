@@ -172,16 +172,8 @@ class WrappedSequence(object):
         return self.length
 
     def __getitem__(self, i):
-        # If the user wanted a slice, we provide a wrapper
-        if isinstance(i, slice):
-            result = SlicedSequence(self, slicer=i)
-            if result.__len__() < 16:
-                # Short lists are unpacked
-                result = [item for item in result]
-            return result
-        i = _adjust_index(i, self.length)
-        # Usually we just call the user-provided function
-        return self.get_item(i)
+        """TODO: Implement this function"""
+        pass
 
     def __iter__(self):
         for i in _xrange(int(self.length)):

@@ -136,9 +136,9 @@ def _bigrange(*args):  # pragma: no cover
         start, stop = args
         step = 1
     elif len(args) == 3:
-        start, stop, step = args
-    else:
         raise ValueError("Too many args for _bigrange")
+    else:
+        start, stop, step = args
 
     i = start
     while True:

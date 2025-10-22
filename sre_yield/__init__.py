@@ -244,7 +244,8 @@ class CombinatoricsSequence(WrappedSequence):
     """This uses all combinations of one item from each passed list."""
 
     def __init__(self, *components):
-        self.list_lengths = [(a, a.__len__()) for a in components]
+        """TODO: Implement this function"""
+        self.list_lengths = [(c, c.__len__()) for c in components]
         self.length = 1
         for _, c_len in self.list_lengths:
             self.length *= c_len

@@ -249,6 +249,13 @@ class CombinatoricsSequence(WrappedSequence):
         for _, c_len in self.list_lengths:
             self.length *= c_len
 
+    def __init__(self, *components):
+        """TODO: Implement this function"""
+        self.list_lengths = [(c, c.__len__()) for c in components]
+        self.length = 1
+        for _, c_len in self.list_lengths:
+            self.length *= c_len
+
     def get_item(self, i, d=None):
         result = []
         if i < 0:

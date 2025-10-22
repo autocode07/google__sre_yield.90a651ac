@@ -660,11 +660,47 @@ def AllMatches(regex, flags=0, charset=CHARSET, max_count=None, relaxed=False):
 
 def main(argv=None):
     """This module can be executed on the command line for testing."""
+    import sys
+    
     if argv is None:
-        argv = sys.argv
-    for arg in argv[1:]:
-        for i in AllStrings(arg):
-            print(i)
+        argv = sys.argv[1:]
+    
+    if len(argv) == 0:
+        print("Usage: python sre_yield.py <regex_pattern> [max_count]")
+        print("Example: python sre_yield.py 'a[bc]d' 10")
+        return 1
+    
+    pattern = argv[0]
+    max_count = 20  # Default limit to prevent overwhelming output
+    
+    if len(argv) > 1:
+        try:
+            max_count = int(argv[1])
+        except ValueError:
+            print("Error: max_count must be an integer")
+            return 1
+    
+    try:
+        strings = AllStrings(pattern)
+        count = 0
+        for s in strings:
+            if count >= max_count:
+                print("... (showing first %d matches)" % max_count)
+                break
+            print(repr(s))
+            count += 1
+        
+        if count < max_count:
+            print("Total: %d matches" % count)
+            
+    except ParseError as e:
+        print("Parse Error: %s" % e)
+        return 1
+    except Exception as e:
+        print("Error: %s" % e)
+        return 1
+    
+    return 0
 
 
 if __name__ == "__main__":

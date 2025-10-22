@@ -27,22 +27,23 @@ class CachingFuncSequence(object):
         self._cache = {}
 
     def __getitem__(self, i):
-        if i < 0:
-            i += self.length
+        """TODO: Implement this function"""
         if i < 0 or i >= self.length:
-            raise IndexError()
-
-        v = self._cache.get(i)
-        if v is not None:
-            return v
-
-        if self.inc_func and i - 1 in self._cache:
-            v = self.inc_func(i, self._cache[i - 1])
+            raise IndexError("Index out of range")
+    
+        if i in self._cache:
+            return self._cache[i]
+    
+        if self.inc_func is not None and i > 0:
+            # Use incremental function with previous value
+            prev_value = self[i - 1]  # This will recursively compute if needed
+            value = self.inc_func(i, prev_value)
         else:
-            v = self.func(i)
-
-        self._cache[i] = v
-        return v
+            # Use direct function
+            value = self.func(i)
+    
+        self._cache[i] = value
+        return value
 
     def __len__(self):
         return self.length

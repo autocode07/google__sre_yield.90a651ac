@@ -393,7 +393,7 @@ class ReadCaptureGroup(WrappedSequence):
         return d.get(self.num, "fail")
 
 
-class RegexMembershipSequence(WrappedSequence):
+class RegexMembershipSequence():
     """Creates a sequence from the regex, knows how to test membership."""
 
     def empty_list(self, *_):

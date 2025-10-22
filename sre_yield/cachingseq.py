@@ -36,8 +36,8 @@ class CachingFuncSequence(object):
         if v is not None:
             return v
 
-        if self.inc_func and i - 1 in self._cache:
-            v = self.inc_func(i, self._cache[i - 1])
+        if self.inc_func and i + 1 in self._cache:
+            v = self.inc_func(i, self._cache[i + 1])
         else:
             v = self.func(i)
 
